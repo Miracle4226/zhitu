@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}内容管理 · 知图{% endblock %}
+{% block content %}
+<section class="page-title"><h1>内容管理</h1><p>导入资料，经 AI 抽取和人工校订后发布图谱。</p></section>
+<div class="admin-grid">
+  <section class="panel padded">
+    <h2>导入资料</h2>
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>书名<input name="title" required maxlength="160" value="{{ request.form.get('title', '') }}"></label>
+      <label>作者或来源<input name="author" maxlength="100" value="{{ request.form.get('author', '') }}"></label>
+      <label>资料说明<textarea name="description" rows="2" maxlength="500">{{ request.form.get('description', '') }}</textarea></label>
+      <label>资料文件<input type="file" name="source" accept=".pdf,.txt,.md" required></label>
+      <p class="subtle field-note">支持带文字层的 PDF、UTF-8 文本和 Markdown，文件最多 12 MB。</p>
+      <div class="inline-fields">
+        <label>PDF 起始页<input name="first" type="number" min="1" inputmode="numeric" placeholder="可选"></label>
+        <label>PDF 结束页<input name="last" type="number" min="1" inputmode="numeric" placeholder="可选"></label>
+      </div>
+      <label class="checkline"><input name="consent" type="checkbox" value="yes" required> 我有权将所选资料发送给配置的模型服务。</label>
+      <button class="button primary" type="submit">创建抽取任务</button>
+    </form>
+  </section>
+  <section class="panel padded admin-books">
+    <h2>资料与任务</h2>
+    {% set statuses = {'queued': '排队中', 'running': '抽取中', 'ready': '可校订', 'failed': '抽取失败'} %}
+    {% for book in collection %}
+      <a class="admin-book" href="{{ url_for('admin_book', book_id=book.id) }}">
+        <div><strong>{{ book.title }}</strong><p class="subtle">{{ book.author or "资料" }} · {{ book.completed_chunks }}/{{ book.total_chunks }} 批</p></div>
+        <span class="status-tag">{{ "已发布" if book.published_at else statuses[book.status] }}</span>
+      </a>
+    {% else %}
+      <p class="subtle">暂无资料。上传文件后可在此查看任务进度。</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

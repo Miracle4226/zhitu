@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · 知图{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='book.js') }}"></script>{% endblock %}
+{% block content %}
+<section class="page-title">
+  <a class="back" href="{{ url_for('library') }}">← 资料库</a>
+  <h1>{{ book.title }}</h1>
+  {% if book.description %}<p>{{ book.description }}</p>{% endif %}
+</section>
+<div class="workspace" id="book-workspace" data-graph-url="{{ url_for('book_graph', book_id=book.id) }}" data-login-url="{{ url_for('login') }}">
+  <aside class="panel index-panel">
+    <h2>知识点</h2>
+    <label for="node-search" class="sr-only">搜索知识点</label>
+    <input id="node-search" type="search" placeholder="搜索名称或解释">
+    <div id="node-count" class="subtle result-count" aria-live="polite"></div>
+    <div id="node-list" class="node-list"></div>
+  </aside>
+  <section class="panel graph-panel" aria-labelledby="graph-heading">
+    <header class="panel-top">
+      <h2 id="graph-heading">知识网络</h2>
+      <div class="graph-controls">
+        <div class="view-modes" role="group" aria-label="图谱视图">
+          <button type="button" data-graph-mode="3d" aria-pressed="true">3D</button>
+          <button type="button" data-graph-mode="2d" aria-pressed="false">2D</button>
+        </div>
+        <label class="focus-toggle"><input id="focus-neighbors" type="checkbox"> 仅突出邻居</label>
+      </div>
+    </header>
+    <div id="graph-area" class="graph-area">
+      <canvas id="knowledge-canvas" tabindex="0" aria-label="知识网络图，亦可用左侧知识点列表操作" aria-describedby="graph-controls-hint"></canvas>
+      <div class="zoom-tools" role="group" aria-label="图谱缩放与复位">
+        <button id="zoom-out" type="button" aria-label="缩小">−</button>
+        <button id="zoom-reset" type="button" aria-label="重置视图">↻</button>
+        <button id="zoom-in" type="button" aria-label="放大">＋</button>
+      </div>
+    </div>
+    <div class="graph-caption">
+      <span id="graph-controls-hint">拖动或方向键旋转 · Shift＋拖动平移 · 滚轮或双指缩放</span>
+      <span id="graph-status" role="status"></span>
+    </div>
+  </section>
+  <aside class="panel detail-panel" id="node-detail" aria-live="polite"><h2>知识点详情</h2><p class="subtle">正在加载知识网络。</p></aside>
+</div>
+{% endblock %}

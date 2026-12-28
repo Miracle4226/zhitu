@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}的校订 · 知图{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='editor.js') }}"></script>{% endblock %}
+{% block content %}
+<section class="page-title">
+  <a class="back" href="{{ url_for('admin') }}">← 内容管理</a>
+  <h1>{{ book.title }}</h1>
+  <p>校对知识点、关系和原文出处，确认后发布。</p>
+</section>
+{% if book.status != 'ready' %}
+  <section class="panel padded task-panel" id="task-status" data-status-url="{{ url_for('admin_status', book_id=book.id) }}" data-running="{{ '1' if book.status in ('queued','running') else '0' }}">
+    <h2>{{ "抽取失败" if book.status == "failed" else "等待知识抽取" }}</h2>
+    <p id="task-progress" role="status">{{ book.completed_chunks }} / {{ book.total_chunks }} 批</p>
+    {% if book.error %}<p class="message error">{{ book.error }}</p>{% endif %}
+    {% if book.status == 'failed' %}
+      <form method="post" action="{{ url_for('retry', book_id=book.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button primary" type="submit">重试抽取</button></form>
+    {% endif %}
+  </section>
+{% else %}
+  <div id="editor" data-draft="{{ url_for('edit_draft', book_id=book.id) }}" data-publication="{{ url_for('publication', book_id=book.id) }}" data-pages="{{ url_for('source_page', book_id=book.id, page_number=0) }}" data-published="{{ '1' if book.published_at else '0' }}">
+    <div class="editor-toolbar">
+      <div><span id="publication-state" class="status-tag">{{ "已发布" if book.published_at else "未发布" }}</span> <span id="editor-status" class="subtle" role="status">正在加载草稿</span></div>
+      <div class="toolbar-actions">
+        <a id="public-link" class="button quiet" href="{{ url_for('book_view', book_id=book.id) }}"{% if not book.published_at %} hidden{% endif %}>查看公开版</a>
+        <button id="withdraw" type="button" class="button quiet"{% if not book.published_at %} hidden{% endif %}>撤回</button>
+        <button id="save-draft" type="button" class="button quiet" disabled>保存草稿</button>
+        <button id="publish" type="button" class="button primary" disabled>发布图谱</button>
+      </div>
+    </div>
+    <div id="editor-warning" role="status"></div>
+    <div class="editor-grid">
+      <aside class="panel padded editor-index"><h2>知识点</h2><button id="add-node" type="button" class="button quiet" disabled>＋ 新建知识点</button><div id="edit-node-list" class="node-list"></div></aside>
+      <section class="panel padded editor-center">
+        <div class="section-heading"><h2>知识点详情</h2><button id="remove-node" type="button" class="button quiet danger" disabled>删除</button></div>
+        <div id="node-fields" class="form-stack"></div>
+        <div class="source-divider"><h2>关系</h2><div id="edit-edge-list"></div>
+        <form id="edge-form" class="form-stack">
+          <div class="inline-fields"><label>起点<select id="edge-source" required></select></label><label>终点<select id="edge-target" required></select></label></div>
+          <label>类型<select id="edge-kind">{% for kind in relation_kinds %}<option>{{ kind }}</option>{% endfor %}</select></label>
+          <label>关系说明<input id="edge-note" maxlength="280"></label>
+          <button class="button quiet" type="submit">添加关系</button>
+        </form></div>
+      </section>
+      <aside class="panel padded source-panel">
+        <h2>原文核对</h2>
+        <label>原始页码<select id="source-select">{% for page in pages %}<option value="{{ page }}">第 {{ page }} 页</option>{% endfor %}</select></label>
+        <pre id="source-text">选择页面后显示原文。</pre>
+      </aside>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

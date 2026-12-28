@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · 知图{% endblock %}
+{% block content %}<div class="empty error-page"><h1>{{ code }}</h1><p>{{ message }}</p><a class="button primary" href="{{ url_for('library') }}">返回资料库</a></div>{% endblock %}

@@ -1,0 +1,8 @@
+/.build-deps/
+/.venv/
+/instance/
+/.evidence/
+/.env
+__pycache__/
+*.py[cod]
+*.sqlite

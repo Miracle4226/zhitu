@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" href="data:,">
+  <title>{% block title %}知图 · 知识图谱与复习{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="主导航">
+      <a class="brand" href="{{ url_for('library') }}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>知图</a>
+      <div class="nav-links">
+        <a href="{{ url_for('library') }}"{% if request.endpoint in ('library','book_view') %} aria-current="page"{% endif %}>资料库</a>
+        {% if g.user %}
+          <a href="{{ url_for('review_queue') }}"{% if request.endpoint == 'review_queue' %} aria-current="page"{% endif %}>我的复习</a>
+          {% if g.user.role == 'admin' %}
+            <a href="{{ url_for('admin') }}"{% if request.endpoint in ('admin','admin_book') %} aria-current="page"{% endif %}>内容管理</a>
+          {% endif %}
+        {% endif %}
+      </div>
+      <div class="account">
+        {% if g.user %}
+          <span class="user-name">{{ g.user.username }}</span>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="button slim quiet" type="submit">退出</button>
+          </form>
+        {% else %}
+          <a class="button slim quiet" href="{{ url_for('login') }}">登录</a>
+          <a class="button slim primary" href="{{ url_for('register') }}">注册</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main class="shell main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="message {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="shell footer"><span>知图</span><span>软件工程课程项目</span></footer>
+</body>
+</html>
